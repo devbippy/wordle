@@ -13,7 +13,7 @@
     :root {
       --bg:          #F8F4FF;
       --surface:     #FDFAFF;
-      --purple:      #7C3AED;
+      --purple:      #906bcf;
       --purple-mid:  #9333EA;
       --purple-light:#EDE9FE;
       --purple-pale: #F5F0FF;
@@ -237,6 +237,7 @@
     .letter-icon {
       position: absolute; top: -30px; left: 50%;
       transform: translateX(-50%); font-size: 56px; line-height: 1;
+      z-index: 99;
     }
     .letter-h {
       font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700;
@@ -265,7 +266,7 @@
     }
     .letter-btn {
       width: 100%; margin-top: 28px; padding: 14px; border-radius: 40px; border: none;
-      background: linear-gradient(135deg, #7C3AED, #5B21B6);
+      background: linear-gradient(135deg, #906BCF, #7f4fd1);
       color: #fff; font-family: 'DM Sans', sans-serif;
       font-size: 15px; font-weight: 600; cursor: pointer;
       transition: opacity 0.2s, transform 0.1s;
@@ -289,14 +290,14 @@
 <div id="toast"></div>
 
 <header class="header">
-  <p class="eyebrow">just for you ♡</p>
-  <h1 class="title">We play this every day.<br>So I made you one.</h1>
-  <p class="subtitle">Solve the puzzle — there's a little<br>surprise waiting at the end 🥺</p>
+  <p class="eyebrow">just for you (wink wink)</p>
+  <h1 class="title">i know we play this every day<br>but i wanna make you one!</h1>
+  <p class="subtitle">solve the puzzle and there's a little<br>surprise waiting at the end</p>
 
   <div class="mascots">
     <!-- Bippy sticker -->
     <div class="mascot" onclick="bippyClick()">
-      <div class="bubble" id="bippy-bubble">hi!! 🫶</div>
+      <div class="bubble" id="bippy-bubble">hehe!!</div>
       <img class="bippy-svg" id="bippy-img"
            src="https://www.bippyandfriends.com/_astro/icon-imessage-F2.C6MH9k-n_Z1rrFne.webp"
            alt="Bippy" onerror="this.replaceWith(bippyFallback())" />
@@ -304,7 +305,7 @@
 
     <!-- Nailong sticker -->
     <div class="mascot" onclick="nailongClick()">
-      <div class="bubble" id="nailong-bubble">you got this!! 🐉</div>
+      <div class="bubble" id="nailong-bubble">ewwo!!</div>
       <img class="nailong-svg" id="nailong-img"
            src="https://gbaike-image.cdn.bcebos.com/dcc451da81cb39dbb6fde7bedc4c1e24ab18962b9a9b/dcc451da81cb39dbb6fde7bedc4c1e24ab18962b9a9b_url?x-bce-process=image/format,f_auto/resize,m_lfit,w_400,limit_1"
            alt="Nailong" onerror="this.replaceWith(nailongFallback())" />
@@ -322,14 +323,14 @@
 <div id="overlay">
   <div class="letter-card">
     <div class="letter-icon">💌</div>
-    <h2 class="letter-h">You solved it 🌸</h2>
-    <p class="letter-sub">a little something i wrote for you</p>
+    <h2 class="letter-h">you solved it! yayyy!!!</h2>
+    <p class="letter-sub">as promised, a little something for you</p>
     <hr class="divider" />
     <div class="letter-paper">
       <div class="letter-body" id="letter-body"></div>
     </div>
     <div class="letter-sign" id="letter-sign"></div>
-    <button class="letter-btn" onclick="closeLetter()">Keep this forever 💜</button>
+    <button class="letter-btn" onclick="closeLetter()">keep this forever</button>
   </div>
 </div>
 
@@ -339,34 +340,21 @@
 // ╚══════════════════════════════════════════════════════════╝
 
 const WORD      = "YOURS";      // 5 letters, ALL CAPS
-const YOUR_NAME = "Your Name";  // your name (sign-off)
-const HER_NAME  = "Her Name";   // her name (greeting)
+const YOUR_NAME = "nat";  // your name (sign-off)
+const HER_NAME  = "to my bip";   // her name (greeting)
 
 const LOVE_LETTER = `
 [her],
 
-I know the miles between us are real.
-Some days they feel heavier than others.
+here's a short poem for you :P
 
-But every single day, I think about you.
-The way you laugh. The little things you say.
-The way you're probably casually crushing Tetris right now
-while I'm still figuring out the controls.
+sunshine is warm
+chocolate is sweet
+i feel so happy 
+cus you make me complete!
 
-Playing Wordle together is one of my favorite little rituals.
-No matter what else is going on, we still share that tiny moment.
-I love us for that.
+thats all for now. see you on the next one :)
 
-I made this because I wanted to give you something
-that felt like us — playful, a little nerdy, and completely full of love.
-
-The distance is real, but so is this.
-I'm not going anywhere.
-And I can't wait for the day "far away" turns into "right next to you."
-
-Until then — you have this. And you have me.
-
-Always and completely.
 `.trim();
 
 // ─────────────────────────────────────────────────────────
@@ -572,7 +560,7 @@ function launchConfetti() {
 // ── Love letter ───────────────────────────────────────────
 function showLetter() {
   document.getElementById("letter-body").textContent = letter;
-  document.getElementById("letter-sign").textContent = `with all my love, ${YOUR_NAME} 💜`;
+  document.getElementById("letter-sign").textContent = `with all my love, ${YOUR_NAME}`;
   document.getElementById("overlay").classList.add("show");
 }
 function closeLetter() {
@@ -603,7 +591,7 @@ function bippyFallback() {
   el.className = "bippy-svg"; el.id = "bippy-img";
   el.innerHTML = `<svg viewBox="0 0 100 105" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
     <path d="M16,56 C13,35 22,11 50,10 C78,11 87,35 84,56 C81,77 68,94 50,93 C32,94 19,77 16,56Z" fill="#8B5CF6"/>
-    <circle cx="18" cy="22" r="11" fill="#7C3AED"/><circle cx="82" cy="22" r="11" fill="#7C3AED"/>
+    <circle cx="18" cy="22" r="11" fill="#906BCF"/><circle cx="82" cy="22" r="11" fill="#906BCF"/>
     <circle cx="35" cy="51" r="13" fill="white"/><circle cx="65" cy="51" r="13" fill="white"/>
     <circle cx="37" cy="51" r="7.5" fill="#180028"/><circle cx="67" cy="51" r="7.5" fill="#180028"/>
     <path d="M37,66 Q50,79 63,66" stroke="#180028" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -624,8 +612,8 @@ function nailongFallback() {
 }
 
 // ── Mascot speech bubbles ─────────────────────────────────
-const BIPPY_MSGS  = ["hi!! 🫶","you can do it! 💜","almost there!","cheering for you!","i believe in you! 🌸"];
-const NAILONG_MSGS= ["rawr!! 🐉","you got this!!","go go go!! 💜","SO CLOSE!","IM CHEERING FOR U!!"];
+const BIPPY_MSGS  = ["hehe!!","you can do it!","almost there!","cheering for you!","i believe in you!"];
+const NAILONG_MSGS= ["rawr!!","you got this!!","go go go!!","SO CLOSE!","IM CHEERING FOR U!!"];
 let bIdx = 0, nIdx = 0;
 function bippyClick()  { document.getElementById("bippy-bubble").textContent  = BIPPY_MSGS[bIdx++  % BIPPY_MSGS.length]; }
 function nailongClick(){ document.getElementById("nailong-bubble").textContent= NAILONG_MSGS[nIdx++ % NAILONG_MSGS.length]; }
