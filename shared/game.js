@@ -11,6 +11,7 @@ const STORE_KEY = "wordle-levels";
 
 // ── Progress (remembered on this device) ──────────────────
 function loadProgress() {
+  if (window.levelProgress) return levelProgress();   // includes solvedOn levels
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
 }
 const META = (window.LEVELS || []).find(l => l.id === L.id) || {};
@@ -328,7 +329,7 @@ async function renderKeepsake() {
 
   ctx.textAlign = "center"; ctx.fillStyle = muted;
   ctx.font = `600 22px ${SANS}`;
-  const solvedOn = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  const solvedOn = new Date(loadProgress()[L.id]?.at || Date.now()).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
   ctx.fillText(`${(L.levelLabel || "").toUpperCase()}  ·  SOLVED ${solvedOn.toUpperCase()}`, W / 2, H - 120);
 
   return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("toBlob failed")), "image/png"));
@@ -488,5 +489,10 @@ if (window.levelOpensIn && levelOpensIn(META) > 0 && !preview) {
 }
 
 // Already solved on this device? Let them re-read without replaying.
-if (loadProgress()[L.id]?.solved) document.getElementById("reread-btn").classList.add("show");
+if (loadProgress()[L.id]?.solved) {
+  // a level marked solvedOn in levels.js: save its note now, for the keepsake box
+  if (!loadProgress()[L.id].letter) markSolved();
+  document.getElementById("reread-btn").classList.add("show");
+  if (/[?&]read\b/.test(location.search)) showLetter();   // opened from the keepsake box
+}
 })();
