@@ -15,6 +15,9 @@ function loadProgress() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
 }
 const META = (window.LEVELS || []).find(l => l.id === L.id) || {};
+// The note's title is the level's name from shared/levels.js
+const noteTitle = META.name || L.keepTitle || "a little note for you";
+document.querySelectorAll(".letter-h").forEach(h => { h.textContent = noteTitle; });
 function markSolved() {
   const p = loadProgress();
   // Keep the note itself too, so the picker's keepsake box can show it.
@@ -240,7 +243,7 @@ async function keepForever() {
     const file = new File([blob], name, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: L.keepTitle || "a little note for you" });
+        await navigator.share({ files: [file], title: noteTitle });
       } catch (err) {
         if (err.name === "AbortError") return; // closed the share sheet
         throw err;
@@ -310,7 +313,7 @@ async function renderKeepsake() {
   ctx.font = `96px serif`;
   ctx.fillText(L.icon || "💌", W / 2, 120 + 70);
   ctx.fillStyle = accent; ctx.font = `700 44px ${SERIF}`;
-  ctx.fillText(L.keepTitle || "a little note for you", W / 2, 260);
+  ctx.fillText(noteTitle, W / 2, 260);
 
   // ruled lines + body
   ctx.textAlign = "left";
