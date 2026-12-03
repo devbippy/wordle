@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>a little something for you :P</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/game.css">
+  <script src="../shared/mascots.js"></script>
+  <script src="../shared/levels.js"></script>
+</head>
+<body>
+
+<a class="back-link" href="../">← levels</a>
+<div class="bg-deco" id="bg-deco"></div>
+<div id="toast"></div>
+
+<header class="header">
+  <p class="eyebrow">just for you (wink wink)</p>
+  <h1 class="title">i know we play this every day<br>but i wanna make you one!</h1>
+  <p class="subtitle">solve the puzzle and there's a little<br>surprise waiting at the end</p>
+
+  <div class="mascots">
+    <div class="mascot" onclick="bippyClick()">
+      <div class="bubble" id="bippy-bubble">hehe!!</div>
+      <img class="bippy-svg" id="bippy-img"
+           src="../assets/bippy.webp"
+           alt="Bippy" onerror="bippyFallback(this)" />
+    </div>
+    <div class="mascot" onclick="nailongClick()">
+      <div class="bubble" id="nailong-bubble">ewwo!!</div>
+      <img class="nailong-svg" id="nailong-img"
+           src="../assets/nailong.webp"
+           alt="Nailong" onerror="nailongFallback(this)" />
+    </div>
+  </div>
+</header>
+
+<main class="game">
+  <div class="grid"     id="grid"></div>
+  <div class="keyboard" id="keyboard"></div>
+  <button class="reread-btn" id="reread-btn" onclick="showLetter()">💌 read your note again</button>
+</main>
+
+<div id="confetti"></div>
+
+<div id="overlay">
+  <div class="letter-card">
+    <button class="letter-close" onclick="closeLetter()" aria-label="close">×</button>
+    <div class="letter-icon">💌</div>
+    <h2 class="letter-h">you solved it! yayyy!!!</h2>
+    <p class="letter-sub">as promised, a little something for you</p>
+    <hr class="divider" />
+    <div class="letter-paper">
+      <div class="letter-body" id="letter-body"></div>
+    </div>
+    <div class="letter-sign" id="letter-sign"></div>
+    <button class="letter-btn" id="keep-btn" onclick="keepForever()">keep this forever</button>
+    <p class="letter-hint" id="letter-hint"></p>
+  </div>
+</div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════╗
+// ║  ✏️  LEVEL 1 SETTINGS                                     ║
+// ╚══════════════════════════════════════════════════════════╝
+window.LEVEL = {
+  id:         "level-1",
+  levelLabel: "level 1",
+  word:       "YOURS",       // 5 letters
+  fromName:   "nat",         // sign-off
+  toName:     "to my bip",   // greeting
+  icon:       "💌",
+  keepTitle:  "a little note for you",
+  fileName:   "level-1-note",
+  // hints the stickers give after 2 wrong guesses
+  hints: ["it's something that belongs to you", "i'm all _____ 💜", "it rhymes with doors"],
+  letter: `
+[her],
+
+here's a short poem for you :P
+
+sunshine is warm
+chocolate is sweet
+i feel so happy
+cus you make me complete!
+
+thats all for now. see you on the next one :)
+`,
+};
+
+// ── Tetromino background ──────────────────────────────────
+const SHAPES = [
+  [[0,0],[1,0],[2,0],[2,1]],
+  [[0,1],[1,1],[2,1],[2,0]],
+  [[0,0],[0,1],[0,2],[1,1]],
+  [[0,1],[1,0],[1,1],[2,0]],
+  [[0,0],[1,0],[1,1],[2,1]],
+  [[0,0],[0,1],[1,0],[1,1]],
+];
+const CORNERS = [
+  { top:"6%",    left:"1%"   },
+  { bottom:"6%", right:"1%"  },
+  { top:"40%",   right:"0.5%"},
+  { bottom:"32%",left:"0.5%" },
+  { top:"68%",   right:"0.5%"},
+  { top:"20%",   left:"0.5%" },
+];
+const bgDeco = document.getElementById("bg-deco");
+CORNERS.forEach((pos, idx) => {
+  const shape = SHAPES[idx % SHAPES.length];
+  const maxR  = Math.max(...shape.map(([r]) => r));
+  const maxC  = Math.max(...shape.map(([,c]) => c));
+  const cells = {}; shape.forEach(([r,c]) => { cells[`${r},${c}`] = true; });
+  const wrap  = document.createElement("div"); wrap.className = "tetro";
+  Object.assign(wrap.style, pos);
+  wrap.style.gridTemplateRows    = `repeat(${maxR+1}, 18px)`;
+  wrap.style.gridTemplateColumns = `repeat(${maxC+1}, 18px)`;
+  for (let r=0; r<=maxR; r++) for (let c=0; c<=maxC; c++) {
+    const cell = document.createElement("div");
+    if (cells[`${r},${c}`]) cell.className = "t-cell";
+    wrap.appendChild(cell);
+  }
+  bgDeco.appendChild(wrap);
+});
+</script>
+<script src="../shared/game.js"></script>
+</body>
+</html>

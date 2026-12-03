@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>happy birthday!! 🎂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/game.css">
+  <style>
+    /* ── Birthday theme: frosting pink + sprinkles ─────────── */
+    :root {
+      --bg:          #FFF6F1;
+      --surface:     #FFFCFA;
+      --purple:      #E0538F;   /* accent (name kept so shared css picks it up) */
+      --purple-light:#FFE3EE;
+      --purple-pale: #FFF0F5;
+      --text:        #3A1230;
+      --muted:       #9A6F84;
+      --border:      #FBCFE0;
+      --tile-empty:  #FFE3EE;
+      --tile-filled: #F7A8C8;
+      --paper:       #FFFDF7;
+      --letter-ink:  #5A1E44;
+    }
+    body {
+      background:
+        radial-gradient(circle at 15% 0%, #FFE6F0 0, transparent 45%),
+        radial-gradient(circle at 90% 100%, #FFF1C9 0, transparent 40%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    .title { font-size: 28px; }
+    .title .hl { color: var(--purple); font-style: italic; }
+    .key { background: var(--purple-light); }
+    .letter-card {
+      background: var(--paper);
+      box-shadow: 0 22px 64px rgba(224,83,143,0.25), 0 4px 18px rgba(0,0,0,0.08);
+      border-color: var(--border);
+    }
+    .letter-paper::before {
+      background: repeating-linear-gradient(transparent, transparent 27px, #FFD6E6 28px);
+    }
+    .letter-body { color: var(--letter-ink); }
+    .letter-btn { background: linear-gradient(135deg, #F0679F, #F59E6B); }
+    .mascot .bubble { box-shadow: 0 2px 10px rgba(224,83,143,0.16); }
+
+    /* party hats — nudge --hat-x / --hat-y / --hat-rot to sit them on each head */
+    .hat-bippy   { --hat-x: 62%; --hat-y: -22px; --hat-rot: 14deg; }
+    .hat-nailong { --hat-x: 52%; --hat-y: -37px; --hat-rot: -6deg; }
+    .mascots { margin-top: 38px; }
+
+    /* ── Balloons + sprinkles background ─────────────────── */
+    .balloon {
+      position: absolute; width: 46px; opacity: 0.32;
+      animation: balloon-bob 6s ease-in-out infinite;
+    }
+    @keyframes balloon-bob {
+      0%,100% { transform: translateY(0) rotate(-3deg); }
+      50%     { transform: translateY(-18px) rotate(3deg); }
+    }
+    .sprinkle {
+      position: absolute; width: 4px; height: 13px; border-radius: 3px; opacity: 0.4;
+    }
+    @media (max-width: 400px) { .title { font-size: 23px; } .balloon { width: 34px; } }
+  </style>
+  <script src="../shared/mascots.js"></script>
+  <script src="../shared/levels.js"></script>
+</head>
+<body>
+
+<a class="back-link" href="../">← levels</a>
+<div class="bg-deco" id="bg-deco"></div>
+<div id="toast"></div>
+
+<header class="header">
+  <p class="eyebrow">level 2 · it's your day!!</p>
+  <h1 class="title">happy birthday<br>to <span class="hl">my favorite person</span></h1>
+  <p class="subtitle">one more puzzle, one more poem.<br>solve it to open your birthday card 🎁</p>
+
+  <div class="mascots">
+    <div class="mascot" onclick="bippyClick()">
+      <div class="bubble" id="bippy-bubble">hbd!!</div>
+      <div class="sticker bippy-svg">
+        <img id="bippy-img"
+             src="../assets/bippy.webp"
+             alt="Bippy" onerror="bippyFallback(this)" />
+        <svg class="hat hat-bippy" viewBox="0 0 40 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><clipPath id="cone-bippy"><path d="M20 7 L37 50 Q20 55 3 50Z"/></clipPath></defs>
+          <path d="M20 7 L37 50 Q20 55 3 50Z" fill="#FF7EB6"/>
+          <g clip-path="url(#cone-bippy)" stroke="#FFE08A" stroke-width="5">
+            <line x1="-5" y1="30" x2="45" y2="12"/><line x1="-5" y1="44" x2="45" y2="26"/><line x1="-5" y1="58" x2="45" y2="40"/>
+          </g>
+          <path d="M3 50 Q20 55 37 50" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="20" cy="6" r="5.5" fill="#FFD166"/>
+        </svg>
+      </div>
+    </div>
+    <div class="mascot" onclick="nailongClick()">
+      <div class="bubble" id="nailong-bubble">rawr!! 🎉</div>
+      <div class="sticker nailong-svg">
+        <img id="nailong-img"
+             src="../assets/nailong.webp"
+             alt="Nailong" onerror="nailongFallback(this)" />
+        <svg class="hat hat-nailong" viewBox="0 0 40 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><clipPath id="cone-nailong"><path d="M20 7 L37 50 Q20 55 3 50Z"/></clipPath></defs>
+          <path d="M20 7 L37 50 Q20 55 3 50Z" fill="#7CC8F8"/>
+          <g clip-path="url(#cone-nailong)" fill="#FFF3B0">
+            <circle cx="14" cy="38" r="3"/><circle cx="25" cy="30" r="3"/><circle cx="20" cy="20" r="2.5"/><circle cx="28" cy="44" r="3"/><circle cx="10" cy="48" r="2.5"/>
+          </g>
+          <path d="M3 50 Q20 55 37 50" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="20" cy="6" r="5.5" fill="#FF8FB8"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="game">
+  <div class="grid"     id="grid"></div>
+  <div class="keyboard" id="keyboard"></div>
+  <button class="reread-btn" id="reread-btn" onclick="showLetter()">🎂 read your birthday note again</button>
+</main>
+
+<div id="confetti"></div>
+
+<div id="overlay">
+  <div class="letter-card">
+    <button class="letter-close" onclick="closeLetter()" aria-label="close">×</button>
+    <div class="letter-icon">🎂</div>
+    <h2 class="letter-h">happy birthday!!! 🎉</h2>
+    <p class="letter-sub">you solved it, so here's your card</p>
+    <hr class="divider" />
+    <div class="letter-paper">
+      <div class="letter-body" id="letter-body"></div>
+    </div>
+    <div class="letter-sign" id="letter-sign"></div>
+    <button class="letter-btn" id="keep-btn" onclick="keepForever()">keep this forever</button>
+    <p class="letter-hint" id="letter-hint"></p>
+  </div>
+</div>
+
+<script>
+// ╔══════════════════════════════════════════════════════════╗
+// ║  ✏️  LEVEL 2 SETTINGS: change the word + poem here        ║
+// ╚══════════════════════════════════════════════════════════╝
+window.LEVEL = {
+  id:         "level-2",
+  levelLabel: "level 2 · birthday edition",
+  word:       "LIGHT",       // 5 letters
+  fromName:   "nat",
+  toName:     "to my bip",
+  signoff:    "happy birthday, love nat",
+  icon:       "🎂",
+  keepTitle:  "a birthday note for you",
+  fileName:   "birthday-note",
+  cake:       5,             // candles to blow out before the card opens (0 = skip the cake)
+  // hints the stickers give after 2 wrong guesses
+  hints: ["candles make it ✨", "the sun gives off a lot of it", "the opposite of heavy", "you're my _____ 🌷"],
+  confetti:   ["🎉","🎈","🎂","🧁","🎁","✨","🥳","🍰","💖","🎊","⭐"],
+  bippyMsgs:  ["hbd!!","make a wish!","is there cake??","you're the best!","another year of you!!"],
+  nailongMsgs:["HAPPY BIRTHDAY!!","rawr (means hbd)","WHERE'S THE CAKE","PARTY TIME!!","you got this!!"],
+
+  letter: `
+[her],
+
+if i could bottle up the spring,
+the warmth, the light, and everything,
+id put it in a little clip
+and label it: a gift for bip.
+
+i hope you like this bday gift. happy bday!!!
+`,
+};
+
+// ── Balloons + sprinkles background ───────────────────────
+(function () {
+  const deco = document.getElementById("bg-deco");
+  const BALLOONS = [
+    { c:"#FF7EB6", top:"8%",  left:"3%",  d:0   },
+    { c:"#FFD166", top:"14%", right:"4%", d:1.2 },
+    { c:"#7CC8F8", top:"46%", left:"2%",  d:2.1 },
+    { c:"#B79CFF", top:"58%", right:"3%", d:0.6 },
+    { c:"#FF9F7A", bottom:"6%", left:"5%", d:1.7 },
+    { c:"#8EE3C8", bottom:"10%",right:"6%",d:2.6 },
+  ];
+  BALLOONS.forEach(b => {
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    s.setAttribute("viewBox", "0 0 40 80"); s.classList.add("balloon");
+    s.innerHTML = `<ellipse cx="20" cy="20" rx="17" ry="20" fill="${b.c}"/>
+      <path d="M17 39 L23 39 L20 43Z" fill="${b.c}"/>
+      <ellipse cx="13" cy="13" rx="4" ry="6" fill="#fff" opacity="0.45"/>
+      <path d="M20 43 Q14 55 21 64 Q27 72 19 80" stroke="#c9a3b5" stroke-width="1.2" fill="none"/>`;
+    ["top","left","right","bottom"].forEach(k => { if (b[k]) s.style[k] = b[k]; });
+    s.style.animationDelay = `-${b.d}s`;
+    deco.appendChild(s);
+  });
+  const COLORS = ["#FF7EB6","#FFD166","#7CC8F8","#B79CFF","#8EE3C8","#FF9F7A"];
+  for (let i = 0; i < 26; i++) {
+    const sp = document.createElement("div"); sp.className = "sprinkle";
+    // keep sprinkles near the edges so they never sit behind the board
+    const x = Math.random() < 0.5 ? Math.random() * 18 : 82 + Math.random() * 18;
+    sp.style.cssText = `left:${x}vw;top:${Math.random()*100}vh;background:${COLORS[i % COLORS.length]};transform:rotate(${Math.random()*180}deg)`;
+    deco.appendChild(sp);
+  }
+})();
+</script>
+<script src="../shared/game.js"></script>
+</body>
+</html>
