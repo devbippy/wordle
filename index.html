@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="shared/game.css">
+  <script src="shared/mascots.js"></script>
+  <script src="shared/levels.js"></script>
   <style>
     body { padding-top: 48px; }
     .levels {
@@ -27,6 +29,7 @@
     .level-icon {
       width: 54px; height: 54px; flex-shrink: 0; border-radius: 16px;
       display: flex; align-items: center; justify-content: center; font-size: 28px;
+      background: #F3F4F6;
     }
     .level-info { flex: 1; min-width: 0; }
     .level-num {
@@ -41,17 +44,53 @@
     .chip.done { background: #D1FAE5; color: var(--green); }
     .chip.new  { background: #FFE3EE; color: #E0538F; animation: wiggle 2.4s ease-in-out infinite; }
     .chip.play { background: var(--purple-light); color: var(--purple); }
+    .chip.soon { background: #FEF3C7; color: var(--amber); }
     @keyframes wiggle {
       0%,80%,100% { transform: rotate(0); }
       85% { transform: rotate(-8deg); } 90% { transform: rotate(8deg); } 95% { transform: rotate(-4deg); }
     }
     .level.locked { opacity: 0.55; border-style: dashed; box-shadow: none; }
-    .lv1 .level-icon { background: #EDE9FE; }
-    .lv2 .level-icon { background: #FFE3EE; }
-    .lv3 .level-icon { background: #F3F4F6; }
+
+    /* secret message */
+    .secret {
+      width: 100%; max-width: 380px; margin-top: 26px; position: relative; z-index: 1;
+      text-align: center;
+    }
+    .secret-label {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 10px;
+    }
+    .secret-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
+    .s-word { display: flex; gap: 3px; }
+    .s-word.fixed { font-family: 'Playfair Display', serif; font-style: italic; font-size: 17px; align-self: center; color: var(--text); }
+    .s-tile {
+      width: 20px; height: 26px; border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; background: var(--tile-empty); color: transparent;
+    }
+    .s-word.solved .s-tile { background: var(--green); color: #fff; }
+    .secret.complete .secret-label { color: var(--purple); }
+    .secret.complete .s-word.solved .s-tile { animation: wbounce 0.6s ease both; }
+
+    /* keepsake box */
+    .box-btn {
+      margin-top: 22px; position: relative; z-index: 1;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--purple);
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+      padding: 10px 20px; border-radius: 40px; cursor: pointer;
+    }
+    .box-btn:disabled { opacity: 0.6; cursor: default; }
+    #overlay .letter-card { padding-top: 40px; }
+    .box-list { display: flex; flex-direction: column; gap: 26px; }
+    .box-item + .box-item { border-top: 1px dashed var(--border); padding-top: 22px; }
+    .box-item-h {
+      font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700;
+      color: var(--purple); margin-bottom: 4px;
+    }
+    .box-item-when { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+
     .foot { margin-top: 26px; font-size: 12px; color: var(--muted); position: relative; z-index: 1; }
   </style>
-  <script src="shared/mascots.js"></script>
 </head>
 <body>
 
@@ -76,47 +115,112 @@
   </div>
 </header>
 
-<!-- ✏️ To add a level: copy a level folder, then add a card here. -->
-<nav class="levels">
-  <a class="level lv1" href="level-1/" data-level="level-1">
-    <div class="level-icon">💌</div>
-    <div class="level-info">
-      <div class="level-num">level 1</div>
-      <div class="level-name">a little poem</div>
-    </div>
-    <span class="chip play">play</span>
-  </a>
-  <a class="level lv2" href="level-2/" data-level="level-2" data-new>
-    <div class="level-icon">🎂</div>
-    <div class="level-info">
-      <div class="level-num">level 2</div>
-      <div class="level-name">birthday edition</div>
-    </div>
-    <span class="chip play">play</span>
-  </a>
-  <div class="level lv3 locked">
-    <div class="level-icon">🔒</div>
-    <div class="level-info">
-      <div class="level-num">level 3</div>
-      <div class="level-name">coming soon…</div>
-    </div>
-  </div>
-</nav>
+<!-- built from shared/levels.js -->
+<nav class="levels" id="levels"></nav>
+
+<div class="secret" id="secret">
+  <p class="secret-label" id="secret-label">🔐 secret message</p>
+  <div class="secret-words" id="secret-words"></div>
+</div>
+
+<button class="box-btn" id="box-btn" onclick="openBox()">💌 notes collected</button>
 
 <p class="foot">made with 💜 by nat</p>
 
-<script>
-  let progress = {};
-  try { progress = JSON.parse(localStorage.getItem("wordle-levels")) || {}; } catch {}
-  document.querySelectorAll(".level[data-level]").forEach(card => {
-    const chip = card.querySelector(".chip");
-    if (progress[card.dataset.level]?.solved) {
-      chip.className = "chip done"; chip.textContent = "solved ✓";
-    } else if (card.hasAttribute("data-new")) {
-      chip.className = "chip new"; chip.textContent = "new!";
-    }
-  });
+<div id="overlay" onclick="if (event.target === this) closeBox()">
+  <div class="letter-card">
+    <button class="letter-close" onclick="closeBox()" aria-label="close">×</button>
+    <div class="letter-icon">🎀</div>
+    <h2 class="letter-h">your keepsake box</h2>
+    <p class="letter-sub">every note you've unlocked so far</p>
+    <hr class="divider" />
+    <div class="box-list" id="box-list"></div>
+  </div>
+</div>
 
+<script>
+  const progress = levelProgress();
+  const playable = LEVELS.filter(l => !l.comingSoon);
+
+  // ── Level cards ─────────────────────────────────────────
+  const list = document.getElementById("levels");
+  function chipFor(lv) {
+    if (progress[lv.id]?.solved) return `<span class="chip done">solved ✓</span>`;
+    const wait = levelOpensIn(lv);
+    if (wait > 0) return `<span class="chip soon" data-opens="${lv.id}">opens in ${formatCountdown(wait)}</span>`;
+    if (lv.isNew) return `<span class="chip new">new!</span>`;
+    return `<span class="chip play">play</span>`;
+  }
+  LEVELS.forEach((lv, i) => {
+    const card = document.createElement(lv.comingSoon ? "div" : "a");
+    card.className = "level" + (lv.comingSoon ? " locked" : "");
+    if (!lv.comingSoon) card.href = lv.path;
+    card.innerHTML = `
+      <div class="level-icon" style="${lv.tint ? `background:${lv.tint}` : ""}">${lv.icon}</div>
+      <div class="level-info">
+        <div class="level-num">level ${i + 1}</div>
+        <div class="level-name">${lv.name}</div>
+      </div>
+      ${lv.comingSoon ? "" : chipFor(lv)}`;
+    list.appendChild(card);
+  });
+  // keep "opens in…" chips fresh, and flip them to "new!" when the time comes
+  setInterval(() => document.querySelectorAll("[data-opens]").forEach(chip => {
+    const lv = LEVELS.find(l => l.id === chip.dataset.opens);
+    chip.outerHTML = chipFor(lv);
+  }), 30000);
+
+  // ── Secret message ──────────────────────────────────────
+  const words = document.getElementById("secret-words");
+  let allSolved = true;
+  SECRET_MESSAGE.forEach(part => {
+    const el = document.createElement("div");
+    if (typeof part === "string") {
+      el.className = "s-word fixed"; el.textContent = part;
+    } else {
+      const solved = progress[part.level]?.word;
+      if (!solved) allSolved = false;
+      el.className = "s-word" + (solved ? " solved" : "");
+      const letters = (solved || "     ").split("");
+      el.innerHTML = letters.map((ch, i) =>
+        `<span class="s-tile" style="animation-delay:${i * 80}ms">${ch.trim()}</span>`).join("");
+    }
+    words.appendChild(el);
+  });
+  if (allSolved) {
+    document.getElementById("secret").classList.add("complete");
+    document.getElementById("secret-label").textContent = "🔓 secret message unlocked!!";
+  } else {
+    const n = SECRET_MESSAGE.filter(p => p.level && !progress[p.level]?.word).length;
+    document.getElementById("secret-label").textContent = `🔐 secret message · ${n} word${n > 1 ? "s" : ""} to go`;
+  }
+
+  // ── Keepsake box ────────────────────────────────────────
+  const notes = playable.filter(l => progress[l.id]?.letter);
+  const boxBtn = document.getElementById("box-btn");
+  boxBtn.textContent = `💌 notes collected · ${notes.length}/${playable.length}`;
+  if (!notes.length) { boxBtn.disabled = true; boxBtn.title = "solve a level to collect its note"; }
+  function openBox() {
+    const box = document.getElementById("box-list"); box.innerHTML = "";
+    notes.forEach(lv => {
+      const n = progress[lv.id];
+      const when = new Date(n.at).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+      const item = document.createElement("div"); item.className = "box-item";
+      item.innerHTML = `
+        <div class="box-item-h">${n.icon || lv.icon} ${lv.name}</div>
+        <div class="box-item-when">solved ${when}</div>
+        <div class="letter-paper"><div class="letter-body"></div></div>
+        <div class="letter-sign"></div>`;
+      item.querySelector(".letter-body").textContent = n.letter;
+      item.querySelector(".letter-sign").textContent = n.signoff;
+      box.appendChild(item);
+    });
+    document.getElementById("overlay").classList.add("show");
+  }
+  function closeBox() { document.getElementById("overlay").classList.remove("show"); }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeBox(); });
+
+  // ── Stickers ────────────────────────────────────────────
   const B = ["pick one!!","the cake one!!","hehe","both are cute"], N = ["the new one!!","PARTY!!","rawr","go go go!"];
   let b = 0, n = 0;
   function bippyClick()   { document.getElementById("bippy-bubble").textContent   = B[++b % B.length]; }

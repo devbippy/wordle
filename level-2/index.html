@@ -65,6 +65,7 @@
     @media (max-width: 400px) { .title { font-size: 23px; } .balloon { width: 34px; } }
   </style>
   <script src="../shared/mascots.js"></script>
+  <script src="../shared/levels.js"></script>
 </head>
 <body>
 
@@ -146,29 +147,29 @@
 window.LEVEL = {
   id:         "level-2",
   levelLabel: "level 2 · birthday edition",
-  word:       "PARTY",       // 5 letters (placeholder, pick your own!)
+  word:       "LIGHT",       // 5 letters
   fromName:   "nat",
   toName:     "to my bip",
   signoff:    "happy birthday, love nat",
   icon:       "🎂",
   keepTitle:  "a birthday note for you",
   fileName:   "birthday-note",
+  cake:       5,             // candles to blow out before the card opens (0 = skip the cake)
+  // hints the stickers give after 2 wrong guesses
+  hints: ["candles make it ✨", "the sun gives off a lot of it", "the opposite of heavy", "you're my _____ 🌷"],
   confetti:   ["🎉","🎈","🎂","🧁","🎁","✨","🥳","🍰","💖","🎊","⭐"],
   bippyMsgs:  ["hbd!!","make a wish!","is there cake??","you're the best!","another year of you!!"],
   nailongMsgs:["HAPPY BIRTHDAY!!","rawr (means hbd)","WHERE'S THE CAKE","PARTY TIME!!","you got this!!"],
 
-  // DRAFT poem, swap in your own whenever you're ready :)
   letter: `
 [her],
 
-happy birthday!! here's another little poem :P
+if i could bottle up the spring,
+the warmth, the light, and everything,
+id put it in a little clip
+and label it: a gift for bip.
 
-candles are glowing
-the cake's extra sweet
-but my favorite gift
-is the day we got to meet
-
-thats all for now. make a wish!!
+i hope you like this bday gift. happy bday!!!
 `,
 };
 
