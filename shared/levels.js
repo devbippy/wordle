@@ -10,7 +10,7 @@
 //           phone: counts it as solved on that date ("YYYY-MM-DD").
 //           answer: its word, so the secret message can show it.
 // ✏️ How every note is signed (cards, saved pictures, keepsake box).
-window.SIGNOFF = "with all my love, nat";
+window.SIGNOFF = "with all my love, christine";
 
 window.LEVELS = [
   { id: "level-1", path: "level-1/", icon: "💌", name: "surprise!",     tint: "#EDE9FE", opensAt: null,
