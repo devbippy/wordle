@@ -17,9 +17,8 @@ window.LEVELS = [
 // (shown as blank tiles until it's solved). Reword this once you've
 // picked level 3's answer so the full sentence reads nicely.
 window.SECRET_MESSAGE = [
-  { level: "level-1" },
-  { level: "level-2" },
-  { level: "level-3" },
+  "you're my", { level: "level-2" },
+  "and i'm all", { level: "level-1" },
 ];
 
 // ── helpers shared by the picker and the level pages ──────
