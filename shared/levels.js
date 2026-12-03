@@ -6,9 +6,13 @@
 //           (Add ?preview to the level's URL to peek at it anyway.)
 // isNew:    shows a wiggly "new!" tag until it's solved.
 // comingSoon: a locked teaser card with no page yet.
+// solvedOn: for a level she finished before progress was saved on her
+//           phone: counts it as solved on that date ("YYYY-MM-DD").
+//           answer: its word, so the secret message can show it.
 window.LEVELS = [
-  { id: "level-1", path: "level-1/", icon: "💌", name: "a little poem",    tint: "#EDE9FE", opensAt: null },
-  { id: "level-2", path: "level-2/", icon: "🎂", name: "birthday edition", tint: "#FFE3EE", opensAt: null, isNew: true },
+  { id: "level-1", path: "level-1/", icon: "💌", name: "surprise!",     tint: "#EDE9FE", opensAt: null,
+    solvedOn: "2026-07-01", answer: "YOURS" },
+  { id: "level-2", path: "level-2/", icon: "🎂", name: "happy bday!!!", tint: "#FFE3EE", opensAt: null, isNew: true },
   { id: "level-3", icon: "🔒", name: "coming soon…", comingSoon: true },
 ];
 
@@ -23,7 +27,14 @@ window.SECRET_MESSAGE = [
 
 // ── helpers shared by the picker and the level pages ──────
 window.levelProgress = function () {
-  try { return JSON.parse(localStorage.getItem("wordle-levels")) || {}; } catch { return {}; }
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem("wordle-levels")) || {}; } catch {}
+  (window.LEVELS || []).forEach(lv => {
+    // noon, so the date can't slip to the day before in any timezone
+    if (lv.solvedOn && !p[lv.id]?.solved)
+      p[lv.id] = { solved: true, at: `${lv.solvedOn}T12:00:00`, word: lv.answer };
+  });
+  return p;
 };
 window.levelOpensIn = function (lv) {
   if (!lv || !lv.opensAt) return 0;

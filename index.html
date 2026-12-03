@@ -201,7 +201,7 @@
   }
 
   // ── Keepsake box ────────────────────────────────────────
-  const notes = playable.filter(l => progress[l.id]?.letter);
+  const notes = playable.filter(l => progress[l.id]?.solved);
   const boxBtn = document.getElementById("box-btn");
   boxBtn.textContent = `💌 notes collected · ${notes.length}/${playable.length}`;
   if (!notes.length) { boxBtn.disabled = true; boxBtn.title = "solve a level to collect its note"; }
@@ -216,8 +216,14 @@
         <div class="box-item-when">solved ${when}</div>
         <div class="letter-paper"><div class="letter-body"></div></div>
         <div class="letter-sign"></div>`;
-      item.querySelector(".letter-body").textContent = n.letter;
-      item.querySelector(".letter-sign").textContent = n.signoff;
+      if (n.letter) {
+        item.querySelector(".letter-body").textContent = n.letter;
+        item.querySelector(".letter-sign").textContent = n.signoff;
+      } else {
+        // solved before notes were saved on this phone: link to it instead
+        item.querySelector(".letter-paper").outerHTML =
+          `<a class="reread-btn show" href="${lv.path}?read">💌 tap to read it again</a>`;
+      }
       box.appendChild(item);
     });
     document.getElementById("overlay").classList.add("show");
@@ -226,7 +232,7 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeBox(); });
 
   // ── Stickers ────────────────────────────────────────────
-  const B = ["pick one!!","the cake one!!","hehe","both are cute"], N = ["the new one!!","PARTY!!","rawr","go go go!"];
+  const B = ["pick one!!","the cake one!!","hehe","both are cute"], N = ["the new one!!","elow mommy","rawr","go go go!"];
   let b = 0, n = 0;
   function bippyClick()   { document.getElementById("bippy-bubble").textContent   = B[++b % B.length]; }
   function nailongClick() { document.getElementById("nailong-bubble").textContent = N[++n % N.length]; }
