@@ -12,7 +12,7 @@
 window.LEVELS = [
   { id: "level-1", path: "level-1/", icon: "💌", name: "surprise!",     tint: "#EDE9FE", opensAt: null,
     solvedOn: "2026-07-01", answer: "YOURS" },
-  { id: "level-2", path: "level-2/", icon: "🎂", name: "happy bday!!!", tint: "#FFE3EE", opensAt: null, isNew: true },
+  { id: "level-2", path: "level-2/", icon: "🎂", name: "happy bday bip!!!", tint: "#FFE3EE", opensAt: null, isNew: true },
   { id: "level-3", icon: "🔒", name: "coming soon…", comingSoon: true },
 ];
 
