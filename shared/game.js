@@ -404,6 +404,7 @@ function showCake() {
     document.body.appendChild(ov);
     document.getElementById("mic-btn").onclick = startMic;
     document.getElementById("cake-open").onclick = () => {
+      if (micStop) micStop();
       ov.classList.remove("show"); showLetter();
     };
   }
@@ -433,40 +434,77 @@ function blowOut(c) {
     launchConfetti();
   }
 }
-async function startMic() {
+// Blow detection. Phones run call-style "voice processing" on the mic by
+// default, which deliberately filters out breath and wind noise, so it's
+// turned off here. The level needed is measured against the room's own
+// background noise, so it works on quiet and noisy phones alike.
+function startMic() {
   const btn = document.getElementById("mic-btn");
   if (micStop) return;
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const an = ac.createAnalyser(); an.fftSize = 1024;
-    ac.createMediaStreamSource(stream).connect(an);
-    const buf = new Float32Array(an.fftSize);
-    let loudSince = 0, lastPuff = 0, raf;
-    btn.textContent = "🎤 listening… blow!!"; btn.classList.add("on");
-    micStop = () => {
-      cancelAnimationFrame(raf); stream.getTracks().forEach(t => t.stop()); ac.close();
-      micStop = null; btn.textContent = "🎤 or blow into your mic"; btn.classList.remove("on");
-    };
-    const tick = (t) => {
-      an.getFloatTimeDomainData(buf);
-      let sum = 0; for (const v of buf) sum += v * v;
-      const rms = Math.sqrt(sum / buf.length);
-      if (rms > 0.09) {
-        loudSince = loudSince || t;
-        // a steady blow puts candles out one by one
-        if (t - loudSince > 150 && t - lastPuff > 140) {
-          const lit = document.querySelector("#candles .candle:not(.out)");
-          if (lit) { blowOut(lit); lastPuff = t; }
-        }
-      } else loudSince = 0;
-      if (micStop) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-  } catch {
-    toast("no mic? tapping works too! 🕯️", 2400);
-  }
+  // Create/resume audio inside the tap itself: iPhones keep it silent otherwise.
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !navigator.mediaDevices?.getUserMedia) { toast("no mic here, tapping works too! 🕯️", 2400); return; }
+  const ac = new AC();
+  ac.resume();
+  btn.innerHTML = `🎤 one sec… <span class="mic-meter"><i></i></span>`;
+  btn.classList.add("on");
+
+  const raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+  navigator.mediaDevices.getUserMedia({ audio: raw })
+    .catch(() => navigator.mediaDevices.getUserMedia({ audio: true }))
+    .then(stream => listen(stream, ac, btn))
+    .catch(() => {
+      ac.close(); btn.classList.remove("on");
+      btn.textContent = "🎤 or blow into your mic";
+      toast("couldn't use the mic, tapping works too! 🕯️", 2600);
+    });
 }
+function listen(stream, ac, btn) {
+  if (ac.state !== "running") ac.resume();
+  const an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0;
+  ac.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  const meter = btn.querySelector(".mic-meter i");
+  let floor = 0.01, started = 0, level = 0, blowing = false, blowMs = 0, last = 0, lastPuff = 0, raf;
+  const label = t => { btn.firstChild.textContent = t; };
+  label("🎤 listening… blow!! ");
+
+  micStop = () => {
+    cancelAnimationFrame(raf);
+    stream.getTracks().forEach(t => t.stop()); ac.close();
+    micStop = null; btn.classList.remove("on"); btn.textContent = "🎤 or blow into your mic";
+  };
+  const tick = t => {
+    if (!started) started = last = t;
+    const dt = Math.min(t - last, 100); last = t;
+    an.getFloatTimeDomainData(buf);
+    let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+    const rms = Math.sqrt(sum / buf.length);
+    // fast attack, slower release, so a blow's natural wobble doesn't cut out
+    level = rms > level ? rms * 0.6 + level * 0.4 : rms * 0.15 + level * 0.85;
+
+    const on = Math.max(0.03, floor * 5), off = on * 0.6;
+    if (t - started < 400) {
+      floor = Math.max(0.002, level);                  // first moment: learn the room
+    } else if (!blowing && level < on) {
+      floor = floor * 0.995 + Math.max(0.002, level) * 0.005;
+    }
+    blowing = blowing ? level > off : level > on;
+    blowMs = blowing ? blowMs + dt : 0;
+    meter.style.width = `${Math.min(100, level / on * 70)}%`;
+    meter.parentElement.classList.toggle("hot", blowing);
+
+    // a steady blow puts the candles out one after another
+    if (blowMs > 120 && t - lastPuff > 160) {
+      const lit = document.querySelector("#candles .candle:not(.out)");
+      if (lit) { blowOut(lit); lastPuff = t; }
+    }
+    if (micStop) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+document.addEventListener("visibilitychange", () => { if (document.hidden && micStop) micStop(); });
 
 // ── Countdown lock (opensAt in shared/levels.js) ───────────
 const preview = /[?&]preview\b/.test(location.search);
