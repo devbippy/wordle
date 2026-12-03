@@ -7,9 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="shared/game.css?v=2026-12-03e">
-  <script src="shared/mascots.js?v=2026-12-03e"></script>
-  <script src="shared/levels.js?v=2026-12-03e"></script>
+  <link rel="stylesheet" href="shared/game.css?v=2026-12-03f">
+  <script src="shared/mascots.js?v=2026-12-03f"></script>
+  <script src="shared/levels.js?v=2026-12-03f"></script>
   <style>
     body { padding-top: 48px; }
     .levels {
@@ -90,7 +90,39 @@
     }
     .box-item-when { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
 
-    .foot { margin-top: 26px; font-size: 12px; color: var(--muted); position: relative; z-index: 1; }
+    .tools {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+      margin-top: 30px; position: relative; z-index: 1;
+    }
+    .tool-btn {
+      border: none; background: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+      color: var(--muted); padding: 6px 10px; border-radius: 20px;
+    }
+    .tool-btn:hover { background: var(--purple-light); color: var(--purple); }
+    #confirm {
+      display: none; position: fixed; inset: 0; z-index: 850; padding: 20px;
+      background: rgba(12, 3, 22, 0.5); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    #confirm.show { display: flex; animation: ov-in 0.25s ease; }
+    .mini-card {
+      background: var(--surface); border-radius: 22px; padding: 28px 24px 22px;
+      max-width: 320px; width: 100%; text-align: center;
+      box-shadow: 0 22px 64px rgba(0,0,0,0.2);
+      animation: card-up 0.45s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .mini-icon { font-size: 40px; }
+    .mini-h { font-family: 'Playfair Display', serif; font-size: 21px; font-weight: 700; color: var(--purple); margin-top: 6px; }
+    .mini-sub { font-size: 13px; color: var(--muted); line-height: 1.55; margin-top: 8px; }
+    .mini-row { display: flex; gap: 8px; margin-top: 20px; }
+    .mini-btn {
+      flex: 1; padding: 12px 8px; border-radius: 30px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 13.5px; font-weight: 600;
+    }
+    .mini-btn.no  { background: none; border: 1.5px solid var(--border); color: var(--text); }
+    .mini-btn.yes { background: var(--purple); border: none; color: #fff; }
+    .foot { margin-top: 18px; font-size: 12px; color: var(--muted); position: relative; z-index: 1; }
   </style>
 </head>
 <body>
@@ -104,13 +136,13 @@
     <div class="mascot" onclick="bippyClick()">
       <div class="bubble" id="bippy-bubble">pick one!!</div>
       <img class="bippy-svg" id="bippy-img"
-           src="assets/bippy.webp?v=2026-12-03e"
+           src="assets/bippy.webp?v=2026-12-03f"
            alt="Bippy" onerror="bippyFallback(this)" />
     </div>
     <div class="mascot" onclick="nailongClick()">
       <div class="bubble" id="nailong-bubble">elow mommy</div>
       <img class="nailong-svg" id="nailong-img"
-           src="assets/nailong.webp?v=2026-12-03e"
+           src="assets/nailong.webp?v=2026-12-03f"
            alt="Nailong" onerror="nailongFallback(this)" />
     </div>
   </div>
@@ -126,7 +158,24 @@
 
 <button class="box-btn" id="box-btn" onclick="openBox()">💌 notes collected</button>
 
+<div class="tools">
+  <button class="tool-btn" id="update-btn" onclick="getLatest()">🔄 get the latest version</button>
+  <button class="tool-btn" onclick="document.getElementById('confirm').classList.add('show')">↺ start over</button>
+</div>
+
 <p class="foot">made with 💜 by christine</p>
+
+<div id="confirm" onclick="if (event.target === this) this.classList.remove('show')">
+  <div class="mini-card">
+    <div class="mini-icon">🥺</div>
+    <p class="mini-h">start over?</p>
+    <p class="mini-sub">every level goes back to unsolved, and your notes collected and secret message reset too. you can earn them all again!</p>
+    <div class="mini-row">
+      <button class="mini-btn no" onclick="document.getElementById('confirm').classList.remove('show')">nevermind</button>
+      <button class="mini-btn yes" onclick="startOver(); location.reload()">yes, start over</button>
+    </div>
+  </div>
+</div>
 
 <div id="overlay" onclick="if (event.target === this) closeBox()">
   <div class="letter-card">
@@ -230,6 +279,16 @@
   }
   function closeBox() { document.getElementById("overlay").classList.remove("show"); }
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeBox(); });
+
+  // ── Get the latest version ──────────────────────────────
+  // Re-downloads every page, skipping the phone's saved copies, then reloads.
+  async function getLatest() {
+    const btn = document.getElementById("update-btn");
+    btn.disabled = true; btn.textContent = "🔄 updating…";
+    const pages = ["./", ...LEVELS.filter(l => l.path).map(l => l.path)];
+    await Promise.all(pages.map(u => fetch(u, { cache: "reload" }).catch(() => {})));
+    location.reload();
+  }
 
   // ── Stickers ────────────────────────────────────────────
   const B = ["pick one!!","the cake one!!","hehe","both are cute"], N = ["elow mommy","the new one!!","rawr","go go go!"];

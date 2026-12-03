@@ -111,6 +111,7 @@ function submit() {
     if (result.every(r => r === "correct")) {
       over = true;
       markSolved();
+      document.getElementById("again-btn").classList.add("show");
       bounce(crow);
       setDance(true);
       setTimeout(() => {
@@ -346,6 +347,7 @@ function roundRect(ctx, x, y, w, h, r) {
 
 // ── Reset ─────────────────────────────────────────────────
 function reset() {
+  document.getElementById("again-btn").classList.remove("show");
   crow = 0; ccol = 0; cguess = []; over = false; revealing = false;
   tileEls.flat().forEach(t => {
     t.textContent = ""; t.className = "tile"; t.removeAttribute("data-l");
@@ -528,6 +530,17 @@ if (window.levelOpensIn && levelOpensIn(META) > 0 && !preview) {
   };
   draw(); setInterval(draw, 1000);
 }
+
+// "play again" sits next to "read your note again" once she wins
+(function () {
+  const reread = document.getElementById("reread-btn");
+  const row = document.createElement("div"); row.className = "after-row";
+  reread.replaceWith(row); row.appendChild(reread);
+  const again = document.createElement("button");
+  again.className = "reread-btn"; again.id = "again-btn"; again.textContent = "↺ play again";
+  again.onclick = () => { reset(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  row.appendChild(again);
+})();
 
 // Already solved on this device? Let them re-read without replaying.
 if (loadProgress()[L.id]?.solved) {

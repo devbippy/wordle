@@ -446,3 +446,5 @@ body.is-locked .grid, body.is-locked .keyboard { display: none; }
 .mic-meter i { display: block; height: 100%; width: 0; background: var(--muted); border-radius: 3px; transition: width 0.06s; }
 .mic-meter.hot i { background: var(--green); }
 .mic-btn.on { animation: none; }
+
+.after-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }

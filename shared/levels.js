@@ -34,10 +34,15 @@ window.levelProgress = function () {
   try { p = JSON.parse(localStorage.getItem("wordle-levels")) || {}; } catch {}
   (window.LEVELS || []).forEach(lv => {
     // noon, so the date can't slip to the day before in any timezone
-    if (lv.solvedOn && !p[lv.id]?.solved)
+    if (lv.solvedOn && !p._startedOver && !p[lv.id]?.solved)
       p[lv.id] = { solved: true, at: `${lv.solvedOn}T12:00:00`, word: lv.answer };
   });
   return p;
+};
+// "start over": forget every solve, note and secret word on this device
+// (levels marked solvedOn count as unsolved too, so she can earn them again).
+window.startOver = function () {
+  try { localStorage.setItem("wordle-levels", JSON.stringify({ _startedOver: new Date().toISOString() })); } catch {}
 };
 window.levelOpensIn = function (lv) {
   if (!lv || !lv.opensAt) return 0;
