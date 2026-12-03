@@ -6,7 +6,7 @@
 const L = window.LEVEL;
 const WORD = L.word.toUpperCase();
 const letter = L.letter.trim().replaceAll("[her]", L.toName);
-const signoff = L.signoff || `with all my love, ${L.fromName}`;
+const signoff = L.signoff || window.SIGNOFF || `with all my love, ${L.fromName}`;
 const STORE_KEY = "wordle-levels";
 
 // ── Progress (remembered on this device) ──────────────────
@@ -493,8 +493,8 @@ if (window.levelOpensIn && levelOpensIn(META) > 0 && !preview) {
 
 // Already solved on this device? Let them re-read without replaying.
 if (loadProgress()[L.id]?.solved) {
-  // a level marked solvedOn in levels.js: save its note now, for the keepsake box
-  if (!loadProgress()[L.id].letter) markSolved();
+  // refresh the saved copy of the note (for the keepsake box), keeping the solve date
+  markSolved();
   document.getElementById("reread-btn").classList.add("show");
   if (/[?&]read\b/.test(location.search)) showLetter();   // opened from the keepsake box
 }
